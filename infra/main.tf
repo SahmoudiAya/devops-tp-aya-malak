@@ -22,7 +22,7 @@ resource "docker_image" "app" {
 resource "docker_container" "app" {
   name  = "devops-app-${var.environment}"
   image = docker_image.app.image_id
-  env   = ["SECRET_KEY=dev-only"]
+  env   = ["SECRET_KEY=${var.secret_key}"]
   ports {
     internal = 5000
     external = var.external_port

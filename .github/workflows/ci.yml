@@ -74,3 +74,36 @@ jobs:
       - run: terraform fmt -check
       - run: terraform init -backend=false
       - run: terraform validate
+
+  deploy:
+    needs: [docker, terraform]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.5
+      - name: Pull SHA image
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "$image"
+          echo "TF_VAR_image=$image" >> "$GITHUB_ENV"
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "TF_VAR_secret_key=$key" >> "$GITHUB_ENV"
+      - run: terraform init
+      - run: terraform apply -auto-approve
+      - run: curl --retry 12 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:8080/health
+      - name: Destroy temporary infrastructure
+        if: always()
+        run: terraform destroy -auto-approve
