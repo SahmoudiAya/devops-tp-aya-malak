@@ -1,0 +1,9 @@
+/app.py              @malak23mendari
+/tests/              @malak23mendari
+/requirements*.txt   @malak23mendari
+/pytest.ini          @malak23mendari
+/Dockerfile          @SahmoudiAya
+/docker-compose.yml  @SahmoudiAya
+/prometheus.yml      @SahmoudiAya
+/.github/workflows/  @malak23mendari @SahmoudiAya
+/infra/              @SahmoudiAya
