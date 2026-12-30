@@ -40,5 +40,10 @@ def metrics():
     return generate_latest(), 200, {'Content-Type': CONTENT_TYPE_LATEST}
 
 
+@app.route('/about')
+def about():
+    return jsonify(app='devops-tp-aya-malak', version='1.0.0', equipe=['Aya Sahmoudi', 'Malak Mendari'])
+
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)  # nosec B104 - écoute nécessaire dans le conteneur
